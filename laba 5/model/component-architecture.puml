@@ -1,0 +1,73 @@
+@startuml
+left to right direction
+skinparam componentStyle uml2
+skinparam packageStyle rectangle
+
+actor "Visitor / Learner /\nKata Author" as User
+component "Test Runner Service" as Runner <<external>>
+
+rectangle "Codewars platform\n(system boundary)" {
+  component "Web UI" as UI
+  component "API / Backend" as API
+  component "Catalog Service" as Catalog
+  component "Submission Service" as Submission
+  component "Rank Service" as RankService
+  component "Data Access" as DA
+  database "Codewars Database" as DB
+
+  interface "CatalogQuery" as ICatalog
+  interface "KataManagement" as IKataManagement
+  interface "SubmissionWorkflow" as ISubmission
+  interface "RankQuery" as IRank
+  interface "User/Kata/Language\nValidation" as IValidation
+  interface "CatalogRepository" as ICatalogRepo
+  interface "AttemptRepository" as IAttempt
+  interface "RankRepository" as IRankRepo
+  interface "DatabasePersistence" as IPersistence
+  interface "CatalogServiceAPI" as ICatalogService
+  interface "SubmissionServiceAPI" as ISubmissionService
+  interface "RankServiceAPI" as IRankService
+  interface "TestExecution" as IRunner
+
+  UI -down-> ICatalog : requires
+  UI -down-> IKataManagement : requires
+  UI -down-> ISubmission : requires
+  UI -down-> IRank : requires
+  API -up- ICatalog : provides
+  API -up- IKataManagement : provides
+  API -up- ISubmission : provides
+  API -up- IRank : provides
+
+  API -right-> ICatalogService : requires
+  Catalog -left- ICatalogService : provides
+  API -right-> ISubmissionService : requires
+  Submission -left- ISubmissionService : provides
+  API -right-> IRankService : requires
+  RankService -left- IRankService : provides
+
+  Catalog -right- IValidation : requires
+  Catalog -right- ICatalogRepo : requires
+  Submission -right- IValidation : requires
+  Submission -right- IAttempt : requires
+  RankService -right- IRankRepo : requires
+  DA -up- IValidation : provides
+  DA -up- ICatalogRepo : provides
+  DA -up- IAttempt : provides
+  DA -up- IRankRepo : provides
+  DA -down-> IPersistence : requires
+  DB -up- IPersistence : provides
+}
+
+Submission -down-> IRunner : requires
+Runner -up- IRunner : provides\n(attemptId -> passed|failed)
+
+User --> UI : uses
+note right of Submission
+  one Attempt: pending -> passed|failed
+end note
+note bottom of Runner
+  External integration from REQ-03--REQ-06.
+  Payment, SMS/Email, OAuth/Identity and
+  other External APIs are outside this boundary.
+end note
+@enduml

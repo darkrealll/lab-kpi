@@ -50,3 +50,16 @@ Activity-процес надсилання розв'язку знаходить�
 - [`laba 4/audit/process-discrepancies.md`](laba%204/audit/process-discrepancies.md) —
   аудит повноти та топ-3 розбіжності.
 - [`laba 4/DEFENSE.md`](laba%204/DEFENSE.md) — точка входу для рев'ю.
+
+## Лабораторна 5
+
+Компонентна архітектура знаходиться у папці [`laba 5`](laba%205):
+
+- [`laba 5/spec.md`](laba%205/spec.md) — межі, інтеграції та критерії.
+- [`laba 5/model/component-architecture.puml`](laba%205/model/component-architecture.puml) —
+  джерело компонентної діаграми.
+- [`laba 5/model/component-architecture.svg`](laba%205/model/component-architecture.svg) —
+  рендер.
+- [`laba 5/audit/component-discrepancies.md`](laba%205/audit/component-discrepancies.md) —
+  аудит трасування та топ-3 розбіжності.
+- [`laba 5/DEFENSE.md`](laba%205/DEFENSE.md) — точка входу для рев'ю.
