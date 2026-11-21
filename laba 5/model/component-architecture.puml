@@ -4,59 +4,68 @@ skinparam componentStyle uml2
 skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam linetype ortho
-skinparam nodesep 55
-skinparam ranksep 95
+skinparam nodesep 95
+skinparam ranksep 120
 
 actor "Visitor / Learner /\nKata Author" as User
 
 rectangle "Codewars platform\nSYSTEM BOUNDARY" as System {
-  package "Presentation\nrow" {
+  package "Presentation" {
     component "Web UI" as UI
   }
 
-  package "Application\nrow" {
+  package "Application" {
     component "API / Backend" as API
   }
 
-  package "Domain Services\nrow" {
+  package "Domain Services" {
     component "Catalog\nService" as Catalog
     component "Submission\nService" as Submission
     component "Rank\nService" as Rank
   }
 
-  package "Data Access\nrow" {
+  package "Data Access" {
     component "Data Access" as DA
     database "Codewars\nDatabase" as DB
   }
 
-  UI --> API : CatalogQuery; KataManagement;\nSubmissionWorkflow; RankQuery
+  UI --> API : API contracts
 
-  API --> Catalog : CatalogServiceAPI\n<<provided>>
-  API --> Submission : SubmissionServiceAPI\n<<provided>>
-  API --> Rank : RankServiceAPI\n<<provided>>
+  API --> Catalog : catalog route
+  API --> Submission : submission route
+  API --> Rank : rank route
 
-  Catalog --> DA : Validation;\nCatalogRepository
-  Submission --> DA : Validation;\nAttemptRepository
-  Rank --> DA : RankRepository
+  Catalog --> DA : catalog data
+  Submission --> DA : attempt data
+  Rank --> DA : rank data
 
-  DA --> DB : DatabasePersistence\n<<provided/required>>
+  DA --> DB : persistence
 }
 
 component "Test Runner\nService" as Runner <<external>>
 
-Submission --> Runner : TestExecution\n<<required>>
-Runner --> Submission : passed | failed\n<<provided>>
+Submission --> Runner : test execution
+Runner --> Submission : result
 
 User --> UI : uses
 
-note bottom of System
-  Attempt: pending -> passed | failed
-  passed -> RankService
-  failed -> no Rank update
-end note
-
-note bottom of Runner
-  Payment / SMS / Email / OAuth
-  are outside the system boundary
-end note
+legend bottom
+  <b>Provided / required interfaces</b>
+  |= ID |= Relation |= Interface |
+  | P1 | UI -> API | CatalogQuery |
+  | P2 | UI -> API | KataManagement |
+  | P3 | UI -> API | SubmissionWorkflow |
+  | P4 | UI -> API | RankQuery |
+  | S1 | API -> Catalog | CatalogServiceAPI |
+  | S2 | API -> Submission | SubmissionServiceAPI |
+  | S3 | API -> Rank | RankServiceAPI |
+  | D1 | Catalog -> DA | Validation / CatalogRepository |
+  | D2 | Submission -> DA | Validation / AttemptRepository |
+  | D3 | Rank -> DA | RankRepository |
+  | D4 | DA -> DB | DatabasePersistence |
+  | E1 | Submission -> Runner | TestExecution (required) |
+  | E2 | Runner -> Submission | TestResult (provided) |
+  |= State |= pending -> passed / failed |
+  |= Scope |= Payment, SMS/Email and OAuth are outside |
+endlegend
 @enduml
