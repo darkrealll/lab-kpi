@@ -4,97 +4,58 @@ skinparam componentStyle uml2
 skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam linetype ortho
-skinparam nodesep 90
-skinparam ranksep 90
+skinparam nodesep 55
+skinparam ranksep 95
 
 actor "Visitor / Learner /\nKata Author" as User
 
 rectangle "Codewars platform\nSYSTEM BOUNDARY" as System {
-  package "Presentation" {
+  package "Presentation\nrow" {
     component "Web UI" as UI
-
-    interface "CatalogQuery" as ICatalog
-    interface "KataManagement" as IKataManagement
-    interface "SubmissionWorkflow" as ISubmission
-    interface "RankQuery" as IRank
   }
 
-  package "Application API" {
+  package "Application\nrow" {
     component "API / Backend" as API
-
-    interface "CatalogServiceAPI" as ICatalogService
-    interface "SubmissionServiceAPI" as ISubmissionService
-    interface "RankServiceAPI" as IRankService
   }
 
-  package "Domain Services" {
-    component "Catalog Service" as Catalog
-    component "Submission Service" as Submission
-    component "Rank Service" as RankService
-
-    interface "CatalogRepository" as ICatalogRepo
-    interface "AttemptRepository" as IAttempt
-    interface "RankRepository" as IRankRepo
-    interface "User/Kata/Language\nValidation" as IValidation
+  package "Domain Services\nrow" {
+    component "Catalog\nService" as Catalog
+    component "Submission\nService" as Submission
+    component "Rank\nService" as Rank
   }
 
-  package "Data Layer" {
+  package "Data Access\nrow" {
     component "Data Access" as DA
-    database "Codewars Database" as DB
-    interface "DatabasePersistence" as IPersistence
+    database "Codewars\nDatabase" as DB
   }
 
-  UI -down-> ICatalog : <<requires>>
-  UI -down-> IKataManagement : <<requires>>
-  UI -down-> ISubmission : <<requires>>
-  UI -down-> IRank : <<requires>>
+  UI --> API : CatalogQuery; KataManagement;\nSubmissionWorkflow; RankQuery
 
-  API -up- ICatalog : <<provides>>
-  API -up- IKataManagement : <<provides>>
-  API -up- ISubmission : <<provides>>
-  API -up- IRank : <<provides>>
+  API --> Catalog : CatalogServiceAPI\n<<provided>>
+  API --> Submission : SubmissionServiceAPI\n<<provided>>
+  API --> Rank : RankServiceAPI\n<<provided>>
 
-  API -down-> ICatalogService : <<requires>>
-  ICatalogService -down- Catalog : <<provides>>
+  Catalog --> DA : Validation;\nCatalogRepository
+  Submission --> DA : Validation;\nAttemptRepository
+  Rank --> DA : RankRepository
 
-  API -down-> ISubmissionService : <<requires>>
-  ISubmissionService -down- Submission : <<provides>>
-
-  API -down-> IRankService : <<requires>>
-  IRankService -down- RankService : <<provides>>
-
-  Catalog -down-> IValidation : <<requires>>
-  Catalog -down-> ICatalogRepo : <<requires>>
-  Submission -down-> IValidation : <<requires>>
-  Submission -down-> IAttempt : <<requires>>
-  RankService -down-> IRankRepo : <<requires>>
-
-  DA -up- IValidation : <<provides>>
-  DA -up- ICatalogRepo : <<provides>>
-  DA -up- IAttempt : <<provides>>
-  DA -up- IRankRepo : <<provides>>
-
-  DA -down-> IPersistence : <<requires>>
-  DB -up- IPersistence : <<provides>>
+  DA --> DB : DatabasePersistence\n<<provided/required>>
 }
 
-component "Test Runner Service" as Runner <<external>>
-interface "TestExecution" as IRunner
+component "Test Runner\nService" as Runner <<external>>
 
-Submission -right-> IRunner : <<requires>>
-IRunner -right- Runner : <<provides>>
+Submission --> Runner : TestExecution\n<<required>>
+Runner --> Submission : passed | failed\n<<provided>>
 
-User -down-> UI : uses
+User --> UI : uses
 
-note bottom of Submission
+note bottom of System
   Attempt: pending -> passed | failed
   passed -> RankService
   failed -> no Rank update
 end note
 
 note bottom of Runner
-  External integration:
-  attemptId -> passed | failed
   Payment / SMS / Email / OAuth
   are outside the system boundary
 end note
