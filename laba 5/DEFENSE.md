@@ -17,7 +17,7 @@ Runner для всіх покритих UC-01--UC-07. Критерії в [spec.
    явно обмежив інтеграції Test Runner; це відображено note на діаграмі.
 
 Повний аудит: [audit/component-discrepancies.md](audit/component-discrepancies.md).
-Зміни зафіксовані комітами `a7cde75` та наступною фінальною правкою;
+Зміни зафіксовані комітами `a7cde75` та `bfd8b26`;
 ключове рішення — в
 [ADR 0005](adr/0005-component-boundaries-and-contracts.md).
 
