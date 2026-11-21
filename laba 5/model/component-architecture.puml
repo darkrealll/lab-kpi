@@ -49,23 +49,4 @@ Runner --> Submission : result
 
 User --> UI : uses
 
-legend bottom
-  <b>Provided / required interfaces</b>
-  |= ID |= Relation |= Interface |
-  | P1 | UI -> API | CatalogQuery |
-  | P2 | UI -> API | KataManagement |
-  | P3 | UI -> API | SubmissionWorkflow |
-  | P4 | UI -> API | RankQuery |
-  | S1 | API -> Catalog | CatalogServiceAPI |
-  | S2 | API -> Submission | SubmissionServiceAPI |
-  | S3 | API -> Rank | RankServiceAPI |
-  | D1 | Catalog -> DA | Validation / CatalogRepository |
-  | D2 | Submission -> DA | Validation / AttemptRepository |
-  | D3 | Rank -> DA | RankRepository |
-  | D4 | DA -> DB | DatabasePersistence |
-  | E1 | Submission -> Runner | TestExecution (required) |
-  | E2 | Runner -> Submission | TestResult (provided) |
-  |= State |= pending -> passed / failed |
-  |= Scope |= Payment, SMS/Email and OAuth are outside |
-endlegend
 @enduml
