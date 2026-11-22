@@ -20,7 +20,7 @@ Runner для всіх покритих UC-01--UC-07. Критерії в [spec.
    callback-інтерфейс `TestResult`.
 
 Повний аудит: [audit/component-discrepancies.md](audit/component-discrepancies.md).
-Зміни зафіксовані комітами `a7cde75` та `bfd8b26`;
+Зміни зафіксовані комітом виправлення `1b59d43`;
 ключове рішення — в
 [ADR 0005](adr/0005-component-boundaries-and-contracts.md).
 
