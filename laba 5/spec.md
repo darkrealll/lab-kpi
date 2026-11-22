@@ -30,8 +30,9 @@ activity-моделей без додавання нових доменних с
    UI, API, сервіси, Data Access, БД і зовнішній Test Runner.
 2. Діаграма має явні named-інтерфейси для UI/API, API/сервісів і
    сервісів/Data Access; кожна залежність позначена `<<requires>>` або
-   `<<provides>>`. Зовнішній runner має контракт `TestExecution`, а callback
-   результату — окремий контракт `TestResult`.
+   `<<provides>>`. Між UI та API використано ApplicationAPI lollipop/socket;
+   зовнішній runner має `TestExecution` lollipop/socket, а callback результату —
+   окремий provided/required контракт `TestResult`.
 3. Модель містить рівно п'ять ER-сутностей у Data Access/Database і не
    вводить `Submission`, `TestRun`, чергу чи нову фізичну таблицю.
 4. Трасування покриває REQ-01--REQ-08, SC-01--SC-06, UC-01--UC-07,

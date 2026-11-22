@@ -18,6 +18,8 @@ SVG з того самого PlantUML-джерела.
 Фінальна версія додає `ApplicationAPI` на межі UI/API і `TestExecution` з
 provided-стороною Test Runner; асинхронний `TestResult` показаний окремо без
 зворотної залежності від Runner до Submission.
+Фінальні lollipop/socket контракти і точний слід промптів зафіксовано комітом
+`33b60cf`.
 
 ## Повнота трасування
 
