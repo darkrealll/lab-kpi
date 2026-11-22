@@ -16,6 +16,7 @@ rectangle "Codewars platform\nSYSTEM BOUNDARY" as System {
   package "Application" {
     component "API / Backend" as API
 
+    interface "ApplicationAPI" as IApplication
     interface "CatalogQuery" as ICatalog
     interface "KataManagement" as IKataManagement
     interface "SubmissionWorkflow" as ISubmission
@@ -39,6 +40,9 @@ rectangle "Codewars platform\nSYSTEM BOUNDARY" as System {
   package "Data Access" {
     component "Data Access" as DA
   }
+
+  UI -( IApplication : <<requires>>
+  API -() IApplication : <<provides>>
 
   UI ..> ICatalog : <<requires>>
   UI ..> IKataManagement : <<requires>>
@@ -73,14 +77,14 @@ interface "DatabasePersistence" as IDatabasePersistence
 DA ..> IDatabasePersistence : <<requires>>
 DB -up- IDatabasePersistence : <<provides>>
 
+component "Test Runner\nService" as Runner <<external>>
 interface "TestExecution" as ITestExecution
 interface "TestResult" as ITestResult
-component "Test Runner\nService" as Runner <<external>>
 
-Submission ..> ITestExecution : <<requires>>
-Runner -left- ITestExecution : <<provides>>
-Submission -down- ITestResult : <<provides>>
-Runner ..> ITestResult : <<requires>>
+Submission -( ITestExecution : <<requires>>
+Runner -() ITestExecution : <<provides>>
+Submission -() ITestResult : <<provides>>
+Runner -( ITestResult : <<requires>>
 
 User --> UI : uses
 
