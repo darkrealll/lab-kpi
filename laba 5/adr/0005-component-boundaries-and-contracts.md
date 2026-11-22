@@ -9,7 +9,8 @@
 Використати API/Backend як фасад над Catalog, Submission і Rank services.
 Data Access надає validation/repository interfaces і є єдиним компонентом,
 що звертається до БД. Submission Service інтегрується з Test Runner через
-`TestExecution`; `Attempt` переходить `pending -> passed|failed`.
+`TestExecution`; асинхронний callback повертається окремо через
+`TestResult`. `Attempt` переходить `pending -> passed|failed`.
 
 ## Альтернативи
 

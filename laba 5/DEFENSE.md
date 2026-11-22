@@ -1,3 +1,5 @@
+# DEFENSE — Завдання 5: Component Diagram
+
 ## 1. Намір і критерії
 
 Модель показує межу Codewars і залежності від UI до БД та зовнішнього Test
@@ -7,14 +9,15 @@ Runner для всіх покритих UC-01--UC-07. Критерії в [spec.
 
 ## 2. Топ-3 розбіжності, які знайдено і виправлено
 
-1. `Submission`/`TestRun` могли бути помилково прийняті за сутності —
-   критерій 3 і аудит залишають сервіс компонентом, а станом — `Attempt`.
-2. Зв'язки без контрактів приховували межі API, сервісів і даних — критерій 2
-   поширено на API↔сервіси та DA↔БД; контрактами стали `CatalogQuery`,
-   `KataManagement`, `SubmissionWorkflow`, `RankQuery`, репозиторії,
-   `DatabasePersistence` та `TestExecution`.
-3. Непідтверджені Payment/SMS/Email/OAuth могли розширити scope — `spec.md`
-   явно обмежив інтеграції Test Runner; це відображено note на діаграмі.
+1. Фінальна діаграма втратила named provided/required interfaces після
+   спрощення лейауту — повернув `CatalogQuery`, service/repository interfaces,
+   `TestExecution` і окремий `TestResult`.
+2. БД залишалася всередині пакета Data Access, а UC-07 не мав видимих
+   контрактів — БД винесено окремо, додано `KataManagement` і
+   `CatalogRepository`, а залежності переведено на пунктир.
+3. Дві протилежні стрілки між Submission і Test Runner утворювали цикл —
+   розділено виклик через `TestExecution` і асинхронне повернення через
+   callback-інтерфейс `TestResult`.
 
 Повний аудит: [audit/component-discrepancies.md](audit/component-discrepancies.md).
 Зміни зафіксовані комітами `a7cde75` та `bfd8b26`;

@@ -3,9 +3,8 @@ top to bottom direction
 skinparam componentStyle uml2
 skinparam packageStyle rectangle
 skinparam shadowing false
-skinparam linetype ortho
-skinparam nodesep 95
-skinparam ranksep 120
+skinparam nodesep 70
+skinparam ranksep 95
 
 actor "Visitor / Learner /\nKata Author" as User
 
@@ -16,37 +15,83 @@ rectangle "Codewars platform\nSYSTEM BOUNDARY" as System {
 
   package "Application" {
     component "API / Backend" as API
+
+    interface "CatalogQuery" as ICatalog
+    interface "KataManagement" as IKataManagement
+    interface "SubmissionWorkflow" as ISubmission
+    interface "RankQuery" as IRank
   }
 
   package "Domain Services" {
     component "Catalog\nService" as Catalog
     component "Submission\nService" as Submission
     component "Rank\nService" as Rank
+
+    interface "CatalogServiceAPI" as ICatalogService
+    interface "SubmissionServiceAPI" as ISubmissionService
+    interface "RankServiceAPI" as IRankService
+    interface "CatalogRepository" as ICatalogRepo
+    interface "AttemptRepository" as IAttemptRepo
+    interface "RankRepository" as IRankRepo
+    interface "User/Kata/Language\nValidation" as IValidation
   }
 
   package "Data Access" {
     component "Data Access" as DA
-    database "Codewars\nDatabase" as DB
   }
 
-  UI --> API : API contracts
+  UI ..> ICatalog : <<requires>>
+  UI ..> IKataManagement : <<requires>>
+  UI ..> ISubmission : <<requires>>
+  UI ..> IRank : <<requires>>
+  API -up- ICatalog : <<provides>>
+  API -up- IKataManagement : <<provides>>
+  API -up- ISubmission : <<provides>>
+  API -up- IRank : <<provides>>
 
-  API --> Catalog : catalog route
-  API --> Submission : submission route
-  API --> Rank : rank route
+  API ..> ICatalogService : <<requires>>
+  Catalog -up- ICatalogService : <<provides>>
+  API ..> ISubmissionService : <<requires>>
+  Submission -up- ISubmissionService : <<provides>>
+  API ..> IRankService : <<requires>>
+  Rank -up- IRankService : <<provides>>
 
-  Catalog --> DA : catalog data
-  Submission --> DA : attempt data
-  Rank --> DA : rank data
+  Catalog ..> IValidation : <<requires>>
+  Catalog ..> ICatalogRepo : <<requires>>
+  Submission ..> IValidation : <<requires>>
+  Submission ..> IAttemptRepo : <<requires>>
+  Rank ..> IRankRepo : <<requires>>
 
-  DA --> DB : persistence
+  DA -up- IValidation : <<provides>>
+  DA -up- ICatalogRepo : <<provides>>
+  DA -up- IAttemptRepo : <<provides>>
+  DA -up- IRankRepo : <<provides>>
 }
 
+database "Codewars Database" as DB
+interface "DatabasePersistence" as IDatabasePersistence
+DA ..> IDatabasePersistence : <<requires>>
+DB -up- IDatabasePersistence : <<provides>>
+
+interface "TestExecution" as ITestExecution
+interface "TestResult" as ITestResult
 component "Test Runner\nService" as Runner <<external>>
 
-Submission --> Runner : test execution
-Runner --> Submission : result
+Submission ..> ITestExecution : <<requires>>
+Runner -left- ITestExecution : <<provides>>
+Submission -down- ITestResult : <<provides>>
+Runner ..> ITestResult : <<requires>>
 
 User --> UI : uses
 
+note bottom of Submission
+  Attempt: pending -> passed | failed
+  passed -> RankService
+  failed -> no Rank update
+end note
+
+note bottom of Runner
+  External integration
+  Payment, SMS/Email and OAuth are outside
+end note
 @enduml
