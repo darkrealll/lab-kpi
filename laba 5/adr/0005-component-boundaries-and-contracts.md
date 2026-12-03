@@ -1,3 +1,5 @@
+# ADR 0005: Межі компонентів і контракти
+
 ## Контекст
 
 Попередні моделі фіксують п'ять ER-сутностей, UC-01--UC-07, асинхронний
@@ -7,10 +9,10 @@
 ## Рішення
 
 Використати API/Backend як фасад над Catalog, Submission і Rank services.
-Data Access надає validation/repository interfaces і є єдиним компонентом,
-що звертається до БД. Submission Service інтегрується з Test Runner через
-`TestExecution`; асинхронний callback повертається окремо через
-`TestResult`. `Attempt` переходить `pending -> passed|failed`.
+`Repository Adapter` (у пакеті `Data Access`) надає доступ до даних
+через validation/repository контракти і є єдиним компонентом, що звертається
+до БД. Submission Service інтегрується з Test Runner через `TestExecution`;
+асинхронний callback повертається окремо через `TestResult (callback port)`. `Attempt` переходить `pending -> passed|failed`.
 
 ## Альтернативи
 

@@ -3,12 +3,13 @@ top to bottom direction
 skinparam componentStyle uml2
 skinparam packageStyle rectangle
 skinparam shadowing false
+skinparam linetype ortho
 skinparam nodesep 70
 skinparam ranksep 95
 
 actor "Visitor / Learner /\nKata Author" as User
 
-rectangle "Codewars platform\nSYSTEM BOUNDARY" as System {
+component "Codewars platform\nSYSTEM BOUNDARY" as System {
   package "Presentation" {
     component "Web UI" as UI
   }
@@ -17,74 +18,48 @@ rectangle "Codewars platform\nSYSTEM BOUNDARY" as System {
     component "API / Backend" as API
 
     interface "ApplicationAPI" as IApplication
-    interface "CatalogQuery" as ICatalog
-    interface "KataManagement" as IKataManagement
-    interface "SubmissionWorkflow" as ISubmission
-    interface "RankQuery" as IRank
   }
 
   package "Domain Services" {
     component "Catalog\nService" as Catalog
     component "Submission\nService" as Submission
     component "Rank\nService" as Rank
-
-    interface "CatalogServiceAPI" as ICatalogService
-    interface "SubmissionServiceAPI" as ISubmissionService
-    interface "RankServiceAPI" as IRankService
-    interface "CatalogRepository" as ICatalogRepo
-    interface "AttemptRepository" as IAttemptRepo
-    interface "RankRepository" as IRankRepo
-    interface "User/Kata/Language\nValidation" as IValidation
+    interface "TestExecution" as ITestExecution
   }
 
   package "Data Access" {
-    component "Data Access" as DA
+    component "Repository Adapter" as DA
   }
 
-  UI -( IApplication : <<requires>>
-  API -() IApplication : <<provides>>
+  database "Codewars Database" as DB
+  portout "TestResult\n(callback port)" as ITestResultPort
 
-  UI ..> ICatalog : <<requires>>
-  UI ..> IKataManagement : <<requires>>
-  UI ..> ISubmission : <<requires>>
-  UI ..> IRank : <<requires>>
-  API -up- ICatalog : <<provides>>
-  API -up- IKataManagement : <<provides>>
-  API -up- ISubmission : <<provides>>
-  API -up- IRank : <<provides>>
+  UI -[hidden]down- API
+  API -[hidden]down- Catalog
+  Catalog -[hidden]right- Rank
+  Rank -[hidden]right- Submission
 
-  API ..> ICatalogService : <<requires>>
-  Catalog -up- ICatalogService : <<provides>>
-  API ..> ISubmissionService : <<requires>>
-  Submission -up- ISubmissionService : <<provides>>
-  API ..> IRankService : <<requires>>
-  Rank -up- IRankService : <<provides>>
+  UI -( IApplication
+  API -() IApplication
 
-  Catalog ..> IValidation : <<requires>>
-  Catalog ..> ICatalogRepo : <<requires>>
-  Submission ..> IValidation : <<requires>>
-  Submission ..> IAttemptRepo : <<requires>>
-  Rank ..> IRankRepo : <<requires>>
+  API ..> Catalog : <<requires>> CatalogQuery / KataManagement
+  API ..> Submission : <<requires>> SubmissionWorkflow
+  API ..> Rank : <<requires>> RankQuery
 
-  DA -up- IValidation : <<provides>>
-  DA -up- ICatalogRepo : <<provides>>
-  DA -up- IAttemptRepo : <<provides>>
-  DA -up- IRankRepo : <<provides>>
+  Catalog ..> DA : <<requires>> CatalogRepository / Validation
+  Submission ..> DA : <<requires>> AttemptRepository / Validation
+  Rank ..> DA : <<requires>> RankRepository
+  DA ..> DB : <<requires>> persistence
+
+  Submission -[hidden]right- ITestExecution
+  Submission -( ITestExecution
+  Submission --> ITestResultPort : <<provides>>
 }
 
-database "Codewars Database" as DB
-interface "DatabasePersistence" as IDatabasePersistence
-DA ..> IDatabasePersistence : <<requires>>
-DB -up- IDatabasePersistence : <<provides>>
-
 component "Test Runner\nService" as Runner <<external>>
-interface "TestExecution" as ITestExecution
-interface "TestResult" as ITestResult
-
-Submission -( ITestExecution : <<requires>>
-Runner -() ITestExecution : <<provides>>
-Submission -() ITestResult : <<provides>>
-Runner -( ITestResult : <<requires>>
+ITestExecution -[hidden]right- Runner
+Runner -() ITestExecution
+Runner ..> ITestResultPort : <<requires>>
 
 User --> UI : uses
 
