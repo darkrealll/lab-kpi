@@ -3,28 +3,26 @@ top to bottom direction
 skinparam componentStyle uml2
 skinparam packageStyle rectangle
 skinparam shadowing false
-skinparam linetype ortho
-skinparam nodesep 70
+skinparam padding 6
+skinparam nodesep 95
 skinparam ranksep 95
 
 actor "Visitor / Learner /\nKata Author" as User
 
-component "Codewars platform\nSYSTEM BOUNDARY" as System {
+component "Codewars platform — SYSTEM BOUNDARY" as System {
   package "Presentation" {
     component "Web UI" as UI
   }
 
   package "Application" {
     component "API / Backend" as API
-
     interface "ApplicationAPI" as IApplication
   }
 
   package "Domain Services" {
-    component "Catalog\nService" as Catalog
     component "Submission\nService" as Submission
     component "Rank\nService" as Rank
-    interface "TestExecution" as ITestExecution
+    component "Catalog\nService" as Catalog
   }
 
   package "Data Access" {
@@ -32,41 +30,43 @@ component "Codewars platform\nSYSTEM BOUNDARY" as System {
   }
 
   database "Codewars Database" as DB
-  portout "TestResult\n(callback port)" as ITestResultPort
+  portin "TestResult in" as PTestResultIn
 
   UI -[hidden]down- API
-  API -[hidden]down- Catalog
-  Catalog -[hidden]right- Rank
-  Rank -[hidden]right- Submission
+  API -[hidden]down- Rank
+  Submission -[hidden]right- Rank
+  Rank -[hidden]right- Catalog
 
   UI -( IApplication
   API -() IApplication
 
-  API ..> Catalog : <<requires>> CatalogQuery / KataManagement
-  API ..> Submission : <<requires>> SubmissionWorkflow
-  API ..> Rank : <<requires>> RankQuery
+  API .down.> Submission : <<requires>>\nSubmissionWorkflow
+  API .down.> Rank : <<requires>>\nRankQuery
+  API .down.> Catalog : <<requires>>\nCatalogQuery /\nKataManagement
 
-  Catalog ..> DA : <<requires>> CatalogRepository / Validation
-  Submission ..> DA : <<requires>> AttemptRepository / Validation
-  Rank ..> DA : <<requires>> RankRepository
-  DA ..> DB : <<requires>> persistence
+  Submission .down.> DA : <<requires>>\nAttemptRepository /\nValidation
+  Rank .down.> DA : <<requires>>\nRankRepository
+  Catalog .down.> DA : <<requires>>\nCatalogRepository /\nValidation
+  DA .down.> DB : <<requires>>\npersistence
 
-  Submission -[hidden]right- ITestExecution
-  Submission -( ITestExecution
-  Submission --> ITestResultPort : <<provides>>
+  PTestResultIn -down-> Submission : <<delegates>>
 }
 
+interface "TestExecution" as ITestExecution
+interface "TestResult" as ITestResult
 component "Test Runner\nService" as Runner <<external>>
-ITestExecution -[hidden]right- Runner
-Runner -() ITestExecution
-Runner ..> ITestResultPort : <<requires>>
 
-User --> UI : uses
+Submission -left-( ITestExecution
+Runner -right-() ITestExecution
 
-note bottom of Submission
+PTestResultIn -left-() ITestResult
+Runner -up-( ITestResult
+
+User -down-> UI : uses
+
+note right of API
   Attempt: pending -> passed | failed
-  passed -> RankService
-  failed -> no Rank update
+  API calls Rank Service only on passed
 end note
 
 note bottom of Runner
